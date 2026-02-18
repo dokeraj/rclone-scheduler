@@ -1,0 +1,44 @@
+general_settings:
+  ## DELETE IF NOT NEEDED. This will evoke a Wake-on-LAN packet to the destination server
+  WOL: 
+    ## MAC address of the destination server
+    mac_address: <MAC_ADDRESS>
+    ## Time in seconds to wait after invoking the WOL magic packet, before starting the rclone command.
+    sleep_timeout_secs: 20
+
+
+## Add as many folders you want
+folders_to_backup:
+  ## Arbitrary name - all the items in following list will be ran at the same time. In this example the `mnt/user/folder1` and `mnt/user/folder2` will be ran at the same time and `warehouse` will be ran AFTER the 2 folders in `movies_and_tv` finish. 
+  movies_and_tv:
+    ## add the full path to the source folder
+    - source_directory: mnt/user/folder1 
+      
+      ## ANY service goes here
+      name_of_service: webdav 
+
+      ## DELETE IF you want to save to the root of the `webdav` service. This will be translated to `rclone mnt/user/folder1 webdav:backup_folder`
+      target_directory: backup_folder1
+    
+    - source_directory: mnt/user/folder2 
+      
+      ## ANY service goes here
+      name_of_service: webdav 
+
+      ## DELETE IF you want to save to the root of the `webdav` service. This will be translated to `rclone mnt/user/folder1 webdav:backup_folder`
+      target_directory: backup_folder2
+  ## Arbitrary name
+  warehouse:
+    ## add the full path to the source folder
+    - source_directory: mnt/user/folder3 
+      
+      ## ANY service goes here
+      name_of_service: webdav 
+
+      ## DELETE IF you want to save to the root of the `webdav` service. This will be translated to `rclone mnt/user/folder1 webdav:backup_folder`
+      target_directory: backup_folder3
+
+
+## DELETE IF NOT USED. These settings make the whole process more visible, by pushing current progress of the backup process
+discord_webhook: <PASTE YOUR DISCORD WEBHOOK HERE>
+
