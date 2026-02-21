@@ -31,7 +31,7 @@ def check_logs_and_report(config, cur_timestamp):
         try:
             with open(log_file, 'r') as f:
                 content = f.read()
-                if re.search(r'(?i)ERROR|FAILED', content):
+                if re.search(r'ERROR|FAILED', content):
                     err_title_str.append(f"WARN: Errors found when backing up")
                     err_desc_str.append(f"folder: `{src_folder_name}`\n logfile: `{log_file}`")
 
