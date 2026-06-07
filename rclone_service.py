@@ -63,7 +63,7 @@ def start_rclone(config):
         for elem in grp:
             process = subprocess.Popen(
                 ["rclone", "sync", elem.source_directory, f"{elem.name_of_service}:{elem.target_directory}",
-                 f"--log-file=logs/{Path(elem.source_directory).name}_{cur_timestamp}.log", "--log-level=DEBUG", "--checksum", "--low-level-retries=1"])
+                 f"--log-file=logs/{Path(elem.source_directory).name}_{cur_timestamp}.log", "--log-level=DEBUG", "--checksum", "--low-level-retries=5"])
             processes.append(process)
         for p in processes:
             p.wait()
@@ -80,7 +80,7 @@ def start_rclone(config):
         result = subprocess.run(
             ["rclone", "sync", elem.source_directory, f"{elem.name_of_service}:{elem.target_directory}",
              f"--log-file=logs/{Path(elem.source_directory).name}_{cur_timestamp}.log",
-             "--log-level=DEBUG", "--checksum", "--low-level-retries=1"])
+             "--log-level=DEBUG", "--checksum", "--low-level-retries=5"])
 
         # if result.returncode != 0:
         #     util.notifyUser(15475228, config, True,
