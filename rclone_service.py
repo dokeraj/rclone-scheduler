@@ -10,8 +10,40 @@ from configInit import FoldersToBackup
 import util
 import sys
 
+SIZE_UNITS = {"B": 1, "KiB": 1024, "MiB": 1024 ** 2, "GiB": 1024 ** 3, "TiB": 1024 ** 4, "PiB": 1024 ** 5}
+
+
+def get_transferred_bytes(cur_timestamp):
+    """Sum the transferred size from the last rclone stats block of each log of this run."""
+    total = 0
+    for log_file in glob.glob(f"logs/*_{cur_timestamp}.log"):
+        last_match = None
+        try:
+            with open(log_file, 'r', encoding='utf-8', errors='replace') as f:
+                for line in f:
+                    # size line only, e.g. "Transferred:   22.216 GiB / 22.216 GiB, 100%, ..."
+                    match = re.match(r'Transferred:\s+([\d.]+) ([KMGTP]iB|B) / ', line)
+                    if match:
+                        last_match = match
+        except OSError as e:
+            print(f"WARN: Could not read transfer stats from {log_file}: {e}")
+        if last_match:
+            total += float(last_match.group(1)) * SIZE_UNITS[last_match.group(2)]
+    return total
+
+
+def format_size(num_bytes):
+    return f"{num_bytes / 1000 ** 3:.2f} GB"
+
+
+def format_duration(seconds):
+    minutes, secs = divmod(int(seconds), 60)
+    hours, minutes = divmod(minutes, 60)
+    return f"{hours}h {minutes}m {secs}s" if hours else f"{minutes}m {secs}s"
+
+
 def check_logs_and_report(config, cur_timestamp):
-    """Read latest logs for each folder and report if any errors found."""
+    """Read latest logs for each folder and report if any errors found. Returns True if there were any."""
     print("Checking backup logs...")
 
     # Find all logs with current timestamp
@@ -41,6 +73,8 @@ def check_logs_and_report(config, cur_timestamp):
     if err_title_str:
         desc = "- " + '\n- '.join([item for item in err_desc_str])
         util.notifyUser(15128838, config, True, err_title_str[0], desc)
+
+    return bool(err_title_str)
 
 
 
@@ -87,4 +121,5 @@ def start_rclone(config):
         #                     f"❌CRITICAL❌",f"Sequential backup failed for {elem.source_directory}! Now Exiting!")
         #     sys.exit(0)
 
-    check_logs_and_report(config, cur_timestamp)
+    has_errors = check_logs_and_report(config, cur_timestamp)
+    return get_transferred_bytes(cur_timestamp), has_errors

@@ -1,35 +1,36 @@
-import sys
-
 import docker
-
+import schedule
+import time
 import configInit
+import calendar
+from datetime import datetime
 import rclone_service
+import sys
 import util
-
-"""
-To create an executable file run this command (in the same folder where main.py is located) to build it:
--- The executable file will be created in the `dist` folder. 
-
-docker run --rm   -v $(pwd):/build   -w /build   debian:stable   bash -c "apt update && \
-           apt install -y python3 python3-pip python3-venv binutils && \
-           python3 -m venv venv && \
-           venv/bin/pip install --upgrade pip && \
-           venv/bin/pip install -r requirements.txt && \
-           venv/bin/pip install pyinstaller && \
-           venv/bin/pyinstaller --onefile main.py"
-"""
+from os import path
+from pathlib import Path
 
 
 def startMainProcess(config, client):
+    start_time = time.monotonic()
     util.notifyUser(4967467, config, True, ":checkered_flag: Starting scheduled rclone process")
 
     ## call Wake-On-LAN if it was setup
     util.call_WOL(config, client)
 
     ## start all stopped services!!
-    rclone_service.start_rclone(config)
+    transferred_bytes, has_errors = rclone_service.start_rclone(config)
+    total_time = rclone_service.format_duration(time.monotonic() - start_time)
+    total_size = rclone_service.format_size(transferred_bytes)
 
-    util.notifyUser(4967467, config, True, "Backing up finished successfully!",
+    if has_errors:
+        color, title = 15128838, "Backup finished with errors!"
+    else:
+        color, title = 4967467, "Backing up finished successfully!"
+
+    util.notifyUser(color, config, True, title,
+                    f"Total time: **{total_time}**\n"
+                    f"Transferred: **{total_size}**\n\n"
                     "See you at the next scheduled time :wink:")
 
 
@@ -46,3 +47,4 @@ if __name__ == '__main__':
     config = configInit.initConfig()
 
     startMainProcess(config, client)
+
